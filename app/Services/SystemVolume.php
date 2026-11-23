@@ -25,19 +25,37 @@ class SystemVolume
     ) {}
 
     /**
+     * The reading the deck footer shows.
+     *
      * @return array{level: int|null, muted: bool|null}
      */
     public function read(): array
     {
+        $all = $this->all();
+
+        return ['level' => $all['level'], 'muted' => $all['muted']];
+    }
+
+    /**
+     * Everything one `get volume settings` call tells us.
+     *
+     * @return array{level: int|null, muted: bool|null, input: int|null}
+     */
+    public function all(bool $fresh = false): array
+    {
+        if ($fresh) {
+            cache()->forget('deck.volume');
+        }
+
         return cache()->remember('deck.volume', self::CACHE_SECONDS, fn () => $this->probe());
     }
 
     /**
-     * @return array{level: int|null, muted: bool|null}
+     * @return array{level: int|null, muted: bool|null, input: int|null}
      */
     private function probe(): array
     {
-        $unknown = ['level' => null, 'muted' => null];
+        $unknown = ['level' => null, 'muted' => null, 'input' => null];
 
         try {
             $result = Process::env($this->environment->toArray())
@@ -45,7 +63,7 @@ class SystemVolume
                 ->run([
                     'osascript',
                     '-e', 'set s to get volume settings',
-                    '-e', 'return (output volume of s as string) & "," & (output muted of s as string)',
+                    '-e', 'return (output volume of s as string) & "," & (output muted of s as string) & "," & (input volume of s as string)',
                 ]);
         } catch (Throwable) {
             return $unknown;
@@ -57,11 +75,11 @@ class SystemVolume
 
         $parts = explode(',', trim($result->output()));
 
-        if (count($parts) !== 2) {
+        if (count($parts) !== 3) {
             return $unknown;
         }
 
-        [$level, $muted] = $parts;
+        [$level, $muted, $input] = $parts;
 
         return [
             'level' => is_numeric($level) ? max(0, min(100, (int) $level)) : null,
@@ -70,6 +88,7 @@ class SystemVolume
                 'false' => false,
                 default => null,
             },
+            'input' => is_numeric($input) ? max(0, min(100, (int) $input)) : null,
         ];
     }
 }

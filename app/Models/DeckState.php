@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Events\DeckStateChanged;
+use App\Support\Broadcasts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -39,16 +41,24 @@ class DeckState extends Model
     /** Flip a state and return its new value. */
     public static function toggle(string $key): bool
     {
-        $state = static::query()->firstOrNew(['key' => $key]);
-        $state->value = ! $state->value;
-        $state->save();
-
-        return $state->value;
+        return static::set($key, ! static::isOn($key));
     }
 
+    /**
+     * Store a state, announcing it only when it actually changed so a poll
+     * every couple of seconds does not flood every open client.
+     */
     public static function set(string $key, bool $value): bool
     {
-        static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        $state = static::query()->firstOrNew(['key' => $key]);
+        $changed = ! $state->exists || $state->value !== $value;
+
+        $state->value = $value;
+        $state->save();
+
+        if ($changed) {
+            Broadcasts::quietly(new DeckStateChanged($key, $value));
+        }
 
         return $value;
     }

@@ -6,8 +6,10 @@ namespace App\Observers;
 
 use App\Enums\ActionType;
 use App\Enums\IconSource;
+use App\Events\ButtonsUpdated;
 use App\Models\Button;
 use App\Services\AppIconService;
+use App\Support\Broadcasts;
 
 /**
  * Keeps a key's stored image in step with what it points at.
@@ -19,6 +21,16 @@ class ButtonObserver
     public function __construct(
         private readonly AppIconService $icons,
     ) {}
+
+    public function saved(Button $button): void
+    {
+        Broadcasts::quietly(new ButtonsUpdated($button->page_id));
+    }
+
+    public function deleted(Button $button): void
+    {
+        Broadcasts::quietly(new ButtonsUpdated($button->page_id));
+    }
 
     public function saving(Button $button): void
     {

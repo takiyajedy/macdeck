@@ -22,17 +22,29 @@ class ButtonResource extends JsonResource
     {
         $on = $this->toggle_key !== null && $this->deckState?->value === true;
 
+        // Both faces of a toggle travel with the key, so the deck can show the
+        // right one the moment a state flips — from a press here or from the
+        // Mac itself — without asking the server again.
+        $offLabel = $this->label;
+        $offIcon = $this->icon;
+        $onLabel = $this->on_label ?? $offLabel;
+        $onIcon = $this->on_icon ?? $offIcon;
+
         return [
             'id' => $this->id,
             'position' => $this->position,
-            'label' => $on && $this->on_label !== null ? $this->on_label : $this->label,
+            'label' => $on ? $onLabel : $offLabel,
             'action_type' => $this->action_type->value,
             'action_label' => $this->action_type->label(),
-            'icon' => $on && $this->on_icon !== null ? $this->on_icon : $this->icon,
+            'icon' => $on ? $onIcon : $offIcon,
             'icon_url' => $this->iconUrl(),
             'is_toggle' => $this->toggle_key !== null,
             'toggle_key' => $this->toggle_key,
             'is_on' => $on,
+            'off_label' => $offLabel,
+            'off_icon' => $offIcon,
+            'on_label' => $onLabel,
+            'on_icon' => $onIcon,
         ];
     }
 

@@ -20,7 +20,7 @@ beforeEach(function () {
     // quotes every argument, so they need a leading wildcard.
     Process::fake([
         '*scutil*' => Process::result(output: "Azdi's MacBook Pro\n"),
-        '*' => Process::result(output: "42,false\n"),
+        '*' => Process::result(output: "42,false,27\n"),
     ]);
 });
 
@@ -148,4 +148,37 @@ it('serves the volume reading from cache within a page load', function () {
 
     // One probe for the computer name, one for the volume.
     Process::assertRanTimes(fn ($process) => $process->command[0] === 'osascript', 1);
+});
+
+it('sends both faces of a toggle so the key can swap without asking again', function () {
+    $page = Page::factory()->create();
+    Button::factory()->for($page)->toggle('mic_muted')->create(['position' => 0]);
+    DeckState::set('mic_muted', false);
+
+    get('/')->assertInertia(function (AssertableInertia $assert) {
+        $key = $assert->toArray()['props']['slots'][0];
+
+        expect($key['label'])->toBe('Mic')
+            ->and($key['off_label'])->toBe('Mic')
+            ->and($key['off_icon'])->toBe('mic')
+            ->and($key['on_label'])->toBe('Mic Off')
+            ->and($key['on_icon'])->toBe('mic-off');
+    });
+});
+
+it('falls back to the off face when a toggle has no on label', function () {
+    $page = Page::factory()->create();
+    Button::factory()->for($page)->toggle('mic_muted')->create([
+        'position' => 0,
+        'label' => 'Mute',
+        'icon' => 'volume-2',
+        'on_label' => null,
+        'on_icon' => null,
+    ]);
+
+    get('/')->assertInertia(function (AssertableInertia $assert) {
+        $key = $assert->toArray()['props']['slots'][0];
+
+        expect($key['on_label'])->toBe('Mute')->and($key['on_icon'])->toBe('volume-2');
+    });
 });

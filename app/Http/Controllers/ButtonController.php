@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ButtonsUpdated;
 use App\Http\Requests\ReorderButtonsRequest;
 use App\Http\Requests\StoreButtonRequest;
 use App\Http\Requests\UpdateButtonRequest;
 use App\Models\Button;
 use App\Models\Page;
+use App\Support\Broadcasts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -61,6 +63,9 @@ class ButtonController extends Controller
                     ->update(['position' => $row['position']]);
             }
         });
+
+        // The reorder runs through the query builder, so no model event fired.
+        Broadcasts::quietly(new ButtonsUpdated($page->id));
 
         return back()->with('status', 'Layout saved.');
     }

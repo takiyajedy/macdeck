@@ -9,6 +9,11 @@ export type DeckKey = {
     is_toggle: boolean;
     toggle_key: string | null;
     is_on: boolean;
+    /** Both faces of a toggle, so the key can swap without a round trip. */
+    off_label: string;
+    off_icon: string | null;
+    on_label: string;
+    on_icon: string | null;
 };
 
 export type DeckPage = {

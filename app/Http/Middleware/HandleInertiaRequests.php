@@ -27,6 +27,28 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * What the page needs to open a websocket, or null when broadcasting is
+     * off. Served from here rather than baked in by Vite, so changing the key
+     * does not mean rebuilding the assets.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function reverb(): ?array
+    {
+        if (config('broadcasting.default') !== 'reverb') {
+            return null;
+        }
+
+        $key = config('broadcasting.connections.reverb.key');
+
+        return $key === null ? null : [
+            'key' => $key,
+            'port' => (int) config('deck.reverb_port'),
+            'scheme' => (string) config('broadcasting.connections.reverb.options.scheme', 'http'),
+        ];
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
@@ -38,6 +60,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'reverb' => $this->reverb(),
         ];
     }
 }

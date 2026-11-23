@@ -17,8 +17,22 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            reverb: ReverbConfig | null;
             [key: string]: unknown;
         };
+    }
+}
+
+/** What the page needs to open the deck websocket. */
+export type ReverbConfig = {
+    key: string;
+    port: number;
+    scheme: string;
+};
+
+declare global {
+    interface Window {
+        Pusher: typeof import('pusher-js').default;
     }
 }
 

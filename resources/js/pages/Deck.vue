@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { LayoutGrid, Pencil, Settings } from 'lucide-vue-next';
 import DeckFooter from '@/components/DeckFooter.vue';
 import DeckKeyButton from '@/components/DeckKeyButton.vue';
 import PageTabs from '@/components/PageTabs.vue';
 import { useClock } from '@/composables/useClock';
 import { useDeckRun } from '@/composables/useDeckRun';
+import { useDeckSocket } from '@/composables/useDeckSocket';
 import type {
     DeckConnection,
     DeckGrid,
@@ -82,7 +83,12 @@ function applyToggle(toggleKey: string, on: boolean) {
             return slot;
         }
 
-        return { ...slot, is_on: on };
+        return {
+            ...slot,
+            is_on: on,
+            label: on ? slot.on_label : slot.off_label,
+            icon: on ? slot.on_icon : slot.off_icon,
+        };
     });
 }
 
@@ -90,6 +96,20 @@ function addAt(position: number) {
     const page = props.currentPage?.id;
     window.location.href = `/edit?page=${page ?? ''}&slot=${position}`;
 }
+
+/*
+ * Live updates: the Mac tells every open client when a state flips, the
+ * volume moves, or the layout changes. Muting from the keyboard moves the key
+ * here without anyone pressing it.
+ */
+const { live } = useDeckSocket(usePage().props.reverb ?? null, {
+    state: ({ key, value }) => {
+        states[key] = value;
+        applyToggle(key, value);
+    },
+    volume: (reading) => Object.assign(volume, reading),
+    buttons: () => router.reload({ only: ['slots', 'states', 'volume'] }),
+});
 
 onMounted(measureLatency);
 </script>

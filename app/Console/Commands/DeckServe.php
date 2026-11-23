@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Process;
  */
 class DeckServe extends Command
 {
-    protected $signature = 'deck:serve {--with-reverb : Also start the Reverb websocket server}';
+    protected $signature = 'deck:serve {--with-reverb : Also start Reverb and the state poller, so the deck updates live}';
 
     protected $description = 'Serve the deck on the host the current DECK_MODE needs';
 
@@ -36,7 +36,7 @@ class DeckServe extends Command
             ? $this->announceUsb($network, $port)
             : $this->announceLan($network, $pairing, $port);
 
-        $reverb = $this->option('with-reverb') ? $this->startReverb($mode) : null;
+        $live = $this->option('with-reverb') ? $this->startLiveState($mode) : [];
 
         try {
             return $this->call('serve', [
@@ -47,9 +47,11 @@ class DeckServe extends Command
                 '--no-reload' => true,
             ]);
         } finally {
-            // stop() is only on the concrete class; signal() is on the contract.
-            if ($reverb?->running()) {
-                $reverb->signal(defined('SIGTERM') ? SIGTERM : 15);
+            foreach ($live as $process) {
+                // stop() is only on the concrete class; signal() is on the contract.
+                if ($process->running()) {
+                    $process->signal(defined('SIGTERM') ? SIGTERM : 15);
+                }
             }
         }
     }
@@ -98,20 +100,33 @@ class DeckServe extends Command
         $this->newLine();
     }
 
-    private function startReverb(DeckMode $mode): ?InvokedProcess
+    /**
+     * Reverb carries the updates and the scheduler produces them; one without
+     * the other leaves the deck looking live but never changing.
+     *
+     * @return list<InvokedProcess>
+     */
+    private function startLiveState(DeckMode $mode): array
     {
         if (! $this->getApplication()?->has('reverb:start')) {
-            $this->components->warn('Reverb is not installed yet (phase 6) — starting without it.');
+            $this->components->warn('Reverb is not installed — starting without live state.');
 
-            return null;
+            return [];
         }
 
-        $this->components->info('Starting Reverb on '.$mode->bindHost().':'.config('deck.reverb_port'));
+        $port = (int) config('deck.reverb_port');
 
-        return Process::forever()->start([
-            PHP_BINARY, base_path('artisan'), 'reverb:start',
-            '--host='.$mode->bindHost(),
-            '--port='.config('deck.reverb_port'),
-        ]);
+        $this->components->info("Reverb on {$mode->bindHost()}:{$port}, polling the Mac every 2s");
+
+        return [
+            $this->background(['reverb:start', '--host='.$mode->bindHost(), '--port='.$port]),
+            $this->background(['schedule:work']),
+        ];
+    }
+
+    /** @param  list<string>  $arguments */
+    private function background(array $arguments): InvokedProcess
+    {
+        return Process::forever()->start([PHP_BINARY, base_path('artisan'), ...$arguments]);
     }
 }
