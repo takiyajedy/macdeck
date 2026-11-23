@@ -3,9 +3,81 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme inline {
-    --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+/*
+ * Mac Deck design tokens (MAC_DECK_PLAN.md section 9).
+ *
+ * The deck is dark only: there is no light theme to switch to, so the values
+ * live directly on :root rather than behind a media query.
+ */
+@theme {
+    --color-bg: #0b0c0e;
+    --color-surface: #15171b;
+    --color-surface-2: #121418;
+    --color-edge: #24272d;
+    --color-text: #eef0f3;
+    --color-text-muted: #9aa0a8;
+    --color-text-subtle: #8a919b;
+
+    --color-accent: #4c9aff;
+    --color-accent-tile: color-mix(in srgb, #4c9aff 13%, transparent);
+
+    --color-toggle-on: #ff8a3d;
+    --color-toggle-on-tile: color-mix(in srgb, #ff8a3d 16%, transparent);
+    --color-toggle-on-icon: #ffb07a;
+
+    --color-success: #3ddc97;
+    --color-danger: #ff8f8f;
+
+    --radius-key: 20px;
+    --radius-tile: 16px;
+    --radius-control: 12px;
+
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /*
+     * Sizes are designed for 1280x800 but clamp down so the deck still holds
+     * its shape at 1194x834 and 1024x768 (section 12, phase 3).
+     */
+    --spacing-deck-x: clamp(1rem, 3.125vw, 2.5rem);
+    --spacing-deck-y: clamp(0.875rem, 3.5vh, 1.75rem);
+    --spacing-deck-gap: clamp(0.875rem, 3vh, 1.5rem);
+    --spacing-grid-gap: clamp(0.5rem, 1.25vw, 1rem);
+    --spacing-key-pad: clamp(0.75rem, 1.5625vw, 1.25rem);
+    --spacing-tile: clamp(2.5rem, 4.375vw, 3.5rem);
+    --spacing-tile-icon: clamp(1.25rem, 1.875vw, 1.5rem);
+
+    --text-key-label: clamp(0.9375rem, 1.484vw, 1.1875rem);
+    --text-key-label--line-height: 1.15;
+    --text-clock: clamp(1rem, 1.406vw, 1.125rem);
+}
+
+@layer base {
+    html {
+        background-color: var(--color-bg);
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: var(--color-bg);
+        color: var(--color-text);
+    }
+}
+
+/*
+ * Deck-wide touch behaviour. The deck is a fixed-size control surface on a
+ * tablet, so none of the usual page gestures should apply.
+ */
+@utility deck-surface {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@utility deck-key-surface {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
 }

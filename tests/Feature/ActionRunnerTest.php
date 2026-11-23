@@ -341,3 +341,26 @@ it('explains a missing automation grant instead of showing the raw error', funct
         ->and($result->output)->toStartWith('macOS has not granted Automation access')
         ->and($result->output)->toContain('System Settings');
 });
+
+it('gives system events actions a shorter leash than scripts', function () {
+    expect(ActionType::Keystroke->timeout())->toBe(5)
+        ->and(ActionType::Osascript->timeout())->toBe(5)
+        ->and(ActionType::Media->timeout())->toBe(5)
+        ->and(ActionType::Script->timeout())->toBe(15)
+        ->and(ActionType::App->timeout())->toBe(15);
+});
+
+it('names the timeout it actually used', function () {
+    Process::fake(['*' => fn () => throw new ProcessTimedOutException(
+        new Symfony\Component\Process\Exception\ProcessTimedOutException(
+            new Symfony\Component\Process\Process(['sleep', '60']),
+            Symfony\Component\Process\Exception\ProcessTimedOutException::TYPE_GENERAL,
+        ),
+        Process::result(),
+    )]);
+
+    expect(runButton([
+        'action_type' => ActionType::Keystroke,
+        'payload' => ['key' => 'a'],
+    ])->output)->toBe('Timed out after 5s.');
+});

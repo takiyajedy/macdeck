@@ -32,6 +32,7 @@ class ButtonFactory extends Factory
     public function toggle(string $key = 'mic_muted'): static
     {
         return $this->state(fn () => [
+            'label' => 'Mic',
             'action_type' => ActionType::Shortcut,
             'payload' => ['name' => 'Toggle Mic Mute'],
             'icon_source' => IconSource::Line,

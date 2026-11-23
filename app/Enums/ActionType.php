@@ -28,6 +28,18 @@ enum ActionType: string
         };
     }
 
+    /**
+     * Seconds this action may take before it is killed.
+     *
+     * A System Events call is instant when macOS has granted permission and
+     * hangs when it has not, so it gets a short leash: a key frozen for 15s is
+     * worse than a quick, clear failure. Scripts can legitimately be slow.
+     */
+    public function timeout(): int
+    {
+        return $this->needsSystemEvents() ? 5 : 15;
+    }
+
     /** Short label shown in the mono line under a key. */
     public function label(): string
     {

@@ -21,9 +21,6 @@ use Illuminate\Support\Facades\Process;
  */
 class ActionRunner
 {
-    /** Seconds a single action may take before it is killed. */
-    public const TIMEOUT = 15;
-
     public function __construct(
         private readonly CommandBuilder $commands,
         private readonly ProcessEnvironment $environment,
@@ -32,18 +29,19 @@ class ActionRunner
     public function run(Button $button): ActionResult
     {
         $command = $this->commands->build($button);
+        $timeout = $button->action_type->timeout();
 
         $startedAt = hrtime(true);
 
         try {
             $process = Process::env($this->environment->toArray())
-                ->timeout(self::TIMEOUT)
+                ->timeout($timeout)
                 ->run($command);
             $ok = $process->successful();
             $output = $this->output($process->output(), $process->errorOutput());
         } catch (ProcessTimedOutException) {
             $ok = false;
-            $output = 'Timed out after '.self::TIMEOUT.'s.';
+            $output = "Timed out after {$timeout}s.";
         }
 
         $result = new ActionResult(

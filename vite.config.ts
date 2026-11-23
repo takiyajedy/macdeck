@@ -12,9 +12,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                // Downloaded and bundled at build time, so the tablet never
+                // needs the network for them.
+                bunny('Space Grotesk', { weights: [500, 600, 700] }),
+                bunny('Inter', { weights: [400, 500, 600] }),
+                bunny('JetBrains Mono', { weights: [400, 500] }),
             ],
         }),
         inertia(),
