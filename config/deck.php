@@ -33,6 +33,12 @@ return [
 
     'scripts_path' => env('DECK_SCRIPTS_PATH') ?: base_path('deck-scripts'),
 
+    /*
+    | Where to look for adb when it is not on PATH (USB mode).
+    */
+
+    'adb_paths' => ['/opt/homebrew/bin/adb', '/usr/local/bin/adb'],
+
     'pin_ttl_minutes' => 10,
 
     'grid' => ['cols' => 5, 'rows' => 3],

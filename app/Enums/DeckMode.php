@@ -12,9 +12,13 @@ enum DeckMode: string
     /** Same Wi-Fi; server bound to 0.0.0.0, PIN pairing required. */
     case Lan = 'lan';
 
+    /**
+     * The configured mode, falling back to the safer one. A typo in DECK_MODE
+     * must not quietly open the server to the network.
+     */
     public static function current(): self
     {
-        return self::from((string) config('deck.mode'));
+        return self::tryFrom((string) config('deck.mode')) ?? self::Usb;
     }
 
     public function bindHost(): string
