@@ -6,7 +6,9 @@ namespace App\Models;
 
 use App\Enums\ActionType;
 use App\Enums\IconSource;
+use App\Observers\ButtonObserver;
 use Database\Factories\ButtonFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property-read Page $page
  * @property-read DeckState|null $deckState
  */
+#[ObservedBy(ButtonObserver::class)]
 class Button extends Model
 {
     /** @use HasFactory<ButtonFactory> */

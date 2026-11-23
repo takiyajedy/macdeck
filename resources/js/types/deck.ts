@@ -49,3 +49,34 @@ export type LastAction = {
     message: string;
     durationMs: number;
 };
+
+/**
+ * A key's action target. Typed concretely rather than as `unknown` so it
+ * satisfies Inertia's FormDataConvertible when the panel posts it.
+ */
+export type ActionPayload = Record<string, string | string[] | null>;
+
+/** A key in edit mode: everything the deck hides, plus the command preview. */
+export type EditKey = {
+    id: number;
+    page_id: number;
+    position: number;
+    label: string;
+    action_type: string;
+    action_label: string;
+    payload: ActionPayload;
+    icon: string | null;
+    icon_source: 'auto' | 'line' | 'upload';
+    icon_url: string | null;
+    toggle_key: string | null;
+    on_label: string | null;
+    on_icon: string | null;
+    command: string;
+    needs_system_events: boolean;
+};
+
+export type ActionTypeOption = {
+    value: string;
+    label: string;
+    needs_system_events: boolean;
+};

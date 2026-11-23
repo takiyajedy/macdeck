@@ -2,10 +2,15 @@
 import { Link } from '@inertiajs/vue3';
 import type { DeckPage } from '@/types/deck';
 
-defineProps<{
-    pages: DeckPage[];
-    currentId: number | null;
-}>();
+withDefaults(
+    defineProps<{
+        pages: DeckPage[];
+        currentId: number | null;
+        /** Where a tab points: the deck by default, or the edit screen. */
+        base?: string;
+    }>(),
+    { base: '/' },
+);
 </script>
 
 <template>
@@ -16,7 +21,7 @@ defineProps<{
         <Link
             v-for="page in pages"
             :key="page.id"
-            :href="`/?page=${page.id}`"
+            :href="`${base}?page=${page.id}`"
             preserve-scroll
             class="flex h-full min-w-16 items-center justify-center rounded-lg px-4 font-display text-sm font-semibold transition-colors duration-200"
             :class="

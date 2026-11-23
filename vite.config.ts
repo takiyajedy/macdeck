@@ -55,6 +55,8 @@ export default defineConfig({
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            // Run by osascript as JXA, never bundled: `run` is its entry point.
+            'resources/scripts/**',
         ],
         options: {
             denyWarnings: true,

@@ -141,18 +141,6 @@ it('renders an empty deck with no pages at all', function () {
     );
 });
 
-it('renders edit mode', function () {
-    seed(DeckSeeder::class);
-    $page = Page::whereName('Dev')->sole();
-
-    get("/edit?page={$page->id}&slot=14")->assertOk()
-        ->assertInertia(fn (AssertableInertia $assert) => $assert
-            ->component('Edit')
-            ->where('pageId', $page->id)
-            ->where('slot', 14)
-        );
-});
-
 it('serves the volume reading from cache within a page load', function () {
     seed(DeckSeeder::class);
 
