@@ -8,8 +8,9 @@
         <meta name="theme-color" content="#0B0C0E">
         <meta name="mobile-web-app-capable" content="yes">
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="manifest" href="/manifest.webmanifest">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @fonts

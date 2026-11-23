@@ -182,3 +182,50 @@ it('falls back to the off face when a toggle has no on label', function () {
         expect($key['on_label'])->toBe('Mute')->and($key['on_icon'])->toBe('volume-2');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| PWA (phase 7)
+|--------------------------------------------------------------------------
+*/
+
+it('serves a manifest that installs full screen in landscape', function () {
+    $manifest = json_decode(
+        (string) file_get_contents(public_path('manifest.webmanifest')),
+        true,
+        flags: JSON_THROW_ON_ERROR,
+    );
+
+    expect($manifest['name'])->toBe('Mac Deck')
+        ->and($manifest['display'])->toBe('fullscreen')
+        ->and($manifest['orientation'])->toBe('landscape')
+        ->and($manifest['theme_color'])->toBe('#0B0C0E')
+        ->and($manifest['icons'])->toHaveCount(2);
+
+    foreach ($manifest['icons'] as $icon) {
+        expect(file_exists(public_path(ltrim($icon['src'], '/'))))->toBeTrue()
+            ->and($icon['purpose'])->toContain('maskable');
+    }
+});
+
+it('links the manifest from the page', function () {
+    seed(DeckSeeder::class);
+
+    get('/')->assertOk()
+        ->assertSee('rel="manifest" href="/manifest.webmanifest"', false)
+        ->assertSee('name="csrf-token"', false)
+        ->assertSee('content="#0B0C0E"', false);
+});
+
+it('keeps the service worker away from anything that runs a key', function () {
+    $worker = (string) file_get_contents(public_path('sw.js'));
+
+    expect($worker)
+        // A press is a POST, and these paths must always reach the Mac.
+        ->toContain("request.method !== 'GET'")
+        ->toContain("'/buttons/'")
+        ->toContain("'/pair'")
+        ->toContain("'/up'")
+        ->toContain("'/storage/'")
+        ->toContain('X-Inertia');
+});

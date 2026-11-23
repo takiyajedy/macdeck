@@ -8,6 +8,7 @@ import PageTabs from '@/components/PageTabs.vue';
 import { useClock } from '@/composables/useClock';
 import { useDeckRun } from '@/composables/useDeckRun';
 import { useDeckSocket } from '@/composables/useDeckSocket';
+import { useWakeLock } from '@/composables/useWakeLock';
 import type {
     DeckConnection,
     DeckGrid,
@@ -30,12 +31,16 @@ const { time } = useClock();
 const {
     run,
     measureLatency,
+    watchConnection,
     pending,
     failed,
     lastAction,
     latencyMs,
     connected,
 } = useDeckRun();
+
+// Keep the tablet awake while the deck is on screen.
+useWakeLock();
 
 /** Server state the deck updates in place as actions come back. */
 const keys = ref<(DeckKey | null)[]>(
@@ -53,7 +58,7 @@ const connectionLabel = computed(() => {
             : 'Disconnected — check Wi-Fi';
     }
 
-    return 'Connected';
+    return props.connection.mode === 'usb' ? 'USB' : 'Wi-Fi';
 });
 
 async function press(key: DeckKey) {
@@ -111,7 +116,10 @@ const { live } = useDeckSocket(usePage().props.reverb ?? null, {
     buttons: () => router.reload({ only: ['slots', 'states', 'volume'] }),
 });
 
-onMounted(measureLatency);
+onMounted(() => {
+    void measureLatency();
+    watchConnection();
+});
 </script>
 
 <template>

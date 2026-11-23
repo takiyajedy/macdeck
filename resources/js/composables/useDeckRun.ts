@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue';
+import { onScopeDispose, reactive, ref } from 'vue';
 import type { DeckKey, LastAction, RunResult } from '@/types/deck';
 
 /**
@@ -85,9 +85,23 @@ export function useDeckRun() {
         }
     }
 
+    /**
+     * Keep probing the Mac on a timer, whether or not the last press worked.
+     *
+     * Only probing once a press has already failed would leave an idle deck
+     * claiming it is connected long after the cable came out — the header has
+     * to tell the truth before you reach for a key, not after.
+     */
+    function watchConnection(everyMs = 2000) {
+        const timer = setInterval(() => void measureLatency(), everyMs);
+
+        onScopeDispose(() => clearInterval(timer));
+    }
+
     return {
         run,
         measureLatency,
+        watchConnection,
         pending,
         failed,
         lastAction,

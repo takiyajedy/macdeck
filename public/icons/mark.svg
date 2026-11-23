@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Mac Deck">
+    <rect width="512" height="512" rx="0" fill="#0B0C0E"/>
+    <!-- A 2x2 grid mark: the deck in miniature. Drawn inside the maskable
+         safe zone (the middle 80%), so a round or squircle mask cannot clip it. -->
+    <g fill="#4C9AFF">
+        <rect x="142" y="142" width="97" height="97" rx="24"/>
+        <rect x="273" y="142" width="97" height="97" rx="24"/>
+        <rect x="142" y="273" width="97" height="97" rx="24"/>
+    </g>
+    <rect x="273" y="273" width="97" height="97" rx="24" fill="#FF8A3D"/>
+</svg>
