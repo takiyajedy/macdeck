@@ -12,6 +12,10 @@ return new class extends Migration
     {
         Schema::create('sessions', function (Blueprint $table): void {
             $table->string('id')->primary();
+            // Laravel's DatabaseSessionHandler always writes user_id, even with
+            // no auth guard in use, so the column has to exist. There is no
+            // users table to reference, so it is a plain nullable column.
+            $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');

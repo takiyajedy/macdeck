@@ -11,6 +11,8 @@ use App\Models\Page;
 use App\Models\PairedDevice;
 use Database\Seeders\DeckSeeder;
 use Illuminate\Database\QueryException;
+use Illuminate\Session\DatabaseSessionHandler;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\seed;
 
@@ -123,4 +125,15 @@ it('keeps only the newest action logs', function () {
     expect(ActionLog::count())->toBe(3)
         ->and(ActionLog::orderBy('id')->pluck('output')->all())
         ->toBe(['run 4', 'run 5', 'run 6']);
+});
+
+it('can write a session to the database', function () {
+    // phpunit.xml runs on the array driver, but the deck itself runs on the
+    // database driver, so the sessions table must take what the handler writes.
+    $handler = new DatabaseSessionHandler(
+        DB::connection(), 'sessions', 120, app(),
+    );
+
+    expect($handler->write('session-id', 'payload'))->toBeTrue()
+        ->and(DB::table('sessions')->where('id', 'session-id')->exists())->toBeTrue();
 });

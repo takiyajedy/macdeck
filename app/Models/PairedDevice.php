@@ -5,10 +5,18 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
  * A tablet that cleared PIN pairing in LAN mode. Only the token's sha256 is kept.
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $token_hash
+ * @property Carbon|null $last_seen_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class PairedDevice extends Model
 {

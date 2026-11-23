@@ -7,6 +7,8 @@
 # blocking the request (see open_in_terminal).
 set -uo pipefail
 
+: "${HOME:?HOME is unset - the deck server should pass it, see App\\Support\\ProcessEnvironment}"
+
 # The project these scripts act on. Override in .env via DECK_PROJECT_DIR.
 PROJECT_DIR="${DECK_PROJECT_DIR:-$HOME/Herd/macdeck}"
 

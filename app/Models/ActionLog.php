@@ -6,9 +6,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * One run of one key. Trimmed to the most recent `deck.log_limit` rows.
+ *
+ * @property int $id
+ * @property int|null $button_id
+ * @property bool $ok
+ * @property int $duration_ms
+ * @property string|null $output
+ * @property Carbon|null $created_at
+ * @property-read Button|null $button
  */
 class ActionLog extends Model
 {

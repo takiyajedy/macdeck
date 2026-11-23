@@ -11,10 +11,28 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * One key on the deck. The tablet only ever sends this row's id; the command is
  * built server-side from `action_type` + `payload`.
+ *
+ * @property int $id
+ * @property int $page_id
+ * @property int $position
+ * @property string $label
+ * @property ActionType $action_type
+ * @property array<string, mixed> $payload
+ * @property string|null $icon
+ * @property IconSource $icon_source
+ * @property string|null $icon_path
+ * @property string|null $toggle_key
+ * @property string|null $on_label
+ * @property string|null $on_icon
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Page $page
+ * @property-read DeckState|null $deckState
  */
 class Button extends Model
 {

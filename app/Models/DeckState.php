@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Live on/off state a toggle key reflects, keyed by name: `mic_muted`, `dnd`,
  * `focus`, `output_muted`.
+ *
+ * @property string $key
+ * @property bool $value
+ * @property Carbon|null $updated_at
  */
 class DeckState extends Model
 {
