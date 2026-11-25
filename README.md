@@ -2,7 +2,7 @@
 
 **A Stream Deck for your MacBook, driven from a tablet you already own.**
 
-[![tests](https://github.com/OWNER/REPO/actions/workflows/tests.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/tests.yml)
+[![tests](https://github.com/takiyajedy/macdeck/actions/workflows/tests.yml/badge.svg)](https://github.com/takiyajedy/macdeck/actions/workflows/tests.yml)
 
 The tablet shows a 5×3 grid of keys. Tapping one sends nothing but that key's
 id to a Laravel app on the Mac, which looks up what the key means and runs it:
@@ -95,7 +95,7 @@ SQLite is the database, so there is nothing to provision.
 ## Install
 
 ```bash
-git clone https://github.com/OWNER/REPO.git macdeck
+git clone https://github.com/takiyajedy/macdeck.git macdeck
 cd macdeck
 
 composer setup              # install, .env, app key, migrate, npm install, build
